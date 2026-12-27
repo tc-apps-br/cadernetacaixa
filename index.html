@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12241A">
+<title>CadernetaCaixa — Fiado da mercearia sem caderno</title>
+<meta name="description" content="Controle de fiado para mercearia e comércio de bairro: clientes, débitos, pagamentos, saldo e cobrança no WhatsApp. Direto no celular, sem mensalidade.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+  --bg:#F4F7F2; --surface:#FFFFFF; --surface-alt:#EAF1E8; --border:#D8E4D4;
+  --ink:#12241A; --ink-muted:#4E6355; --ink-soft:#87A08D;
+  --brand:#1F6E43; --brand-hover:#175735; --brand-soft:#E2F0E6;
+  --amber:#C98A1B; --amber-soft:#FAF0DA;
+  --danger:#B3261E; --danger-soft:#FBE9E7;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
+  --shadow-card:0 4px 16px rgba(18,36,26,.06),0 1px 2px rgba(18,36,26,.04);
+  --shadow-btn:0 6px 14px rgba(31,110,67,.30);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-ui);background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:96px;font-feature-settings:"tnum" 1}
+.app-header{background:var(--ink);color:#F4F7F2;padding:22px 16px 30px;border-bottom-left-radius:26px;border-bottom-right-radius:26px;box-shadow:0 8px 24px rgba(18,36,26,.18);position:relative;overflow:hidden}
+.app-header::after{content:"";position:absolute;top:-50px;right:-50px;width:170px;height:170px;background:radial-gradient(circle,rgba(31,110,67,.55) 0%,transparent 70%);pointer-events:none}
+.app-header::before{content:"";position:absolute;bottom:-80px;left:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(201,138,27,.22) 0%,transparent 70%);pointer-events:none}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:540px;margin:0 auto;position:relative;z-index:1}
+.brand-id{display:flex;align-items:center;gap:13px}
+.brand-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#2E8B57,#175735);display:grid;place-items:center;font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff;box-shadow:0 4px 12px rgba(31,110,67,.45);flex-shrink:0}
+.eyebrow{font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC7AC}
+.brand-title{font-family:var(--font-display);font-size:1.45rem;font-weight:700;letter-spacing:-.01em;line-height:1.05;white-space:nowrap}
+.brand-sub{font-size:.8rem;color:#C4D8C9;margin-top:2px}
+.brand-badge{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:rgba(255,255,255,.1);color:#D9EDDF;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.app-container{max-width:540px;margin:-14px auto 0;padding:0 16px;position:relative;z-index:2}
+.hero{background:linear-gradient(145deg,#175735,#1F6E43 60%,#2E8B57);color:#fff;border-radius:var(--radius-lg);padding:20px;box-shadow:0 12px 26px rgba(23,87,53,.32);margin-bottom:16px}
+.hero .label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#BFE3CC}
+.hero .value{font-family:var(--font-display);font-size:2.35rem;font-weight:700;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero .sub{font-size:.82rem;color:#D9EDDF}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.hero-mini{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius-sm);padding:10px 12px}
+.hero-mini .k{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#BFE3CC}
+.hero-mini .v{font-family:var(--font-display);font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);box-shadow:var(--shadow-card);margin-bottom:16px}
+.tab-btn{border:none;background:transparent;color:var(--ink-muted);font-family:var(--font-ui);font-size:.84rem;font-weight:600;padding:11px 6px;border-radius:var(--radius-sm);cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.tab-btn:active{transform:scale(.97)}
+.tab-btn.active{background:var(--brand-soft);color:var(--brand-hover)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:16px;box-shadow:var(--shadow-card);animation:fadeSlide .24s ease}
+.card-title{font-family:var(--font-display);font-size:1.08rem;font-weight:700;margin-bottom:4px}
+.card-desc{font-size:.82rem;color:var(--ink-muted);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-muted);margin-bottom:6px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select,textarea{width:100%;height:48px;padding:0 14px;font-family:var(--font-ui);font-size:.95rem;color:var(--ink);background:var(--surface-alt);border:1.5px solid transparent;border-radius:var(--radius-sm);outline:none;transition:border-color .2s,background .2s,box-shadow .2s;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus{background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,110,67,.16)}
+input::placeholder{color:var(--ink-soft)}
+button,.btn{font-family:var(--font-ui);font-weight:700;font-size:.92rem;border:none;border-radius:var(--radius-sm);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .2s,box-shadow .2s;text-decoration:none}
+button:active,.btn:active{transform:scale(.97)}
+.btn-primary{width:100%;height:48px;background:var(--brand);color:#fff;box-shadow:var(--shadow-btn)}
+.btn-primary:hover{background:var(--brand-hover)}
+.btn-amber{width:100%;height:48px;background:var(--amber);color:#fff;box-shadow:0 6px 14px rgba(201,138,27,.3)}
+.btn-secondary{width:100%;height:46px;background:var(--surface-alt);color:var(--ink);border:1px solid var(--border)}
+.btn-wa{background:#1FA855;color:#fff;padding:10px 14px;font-size:.85rem}
+.btn-ghost{background:transparent;color:var(--ink-muted);font-size:.82rem;padding:6px 10px}
+.btn-ghost-danger{background:transparent;color:var(--danger);font-size:.82rem;padding:6px 10px}
+.btn-ghost-danger:hover{background:var(--danger-soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-alt);padding:5px;border-radius:var(--radius-sm);margin-bottom:12px}
+.seg button{height:42px;background:transparent;color:var(--ink-muted)}
+.seg button.active-debito{background:var(--amber);color:#fff}
+.seg button.active-pagamento{background:var(--brand);color:#fff}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:var(--surface-alt);border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;text-align:left;width:100%}
+.item-name{font-weight:700;font-size:.94rem}
+.item-meta{font-size:.78rem;color:var(--ink-muted)}
+.item-saldo{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item-saldo.zero{color:var(--brand)}
+.pill{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
+.pill-debito{background:var(--amber-soft);color:#8A5E0E}
+.pill-pagamento{background:var(--brand-soft);color:var(--brand-hover)}
+.mov{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border)}
+.mov:last-child{border-bottom:none}
+.mov .v-debito{color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mov .v-pagamento{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty-state{text-align:center;padding:28px 16px;background:var(--surface-alt);border:1.5px dashed #B9D2BC;border-radius:var(--radius-md)}
+.empty-state .empty-icon{font-size:1.7rem;margin-bottom:8px;color:var(--brand)}
+.empty-state .empty-title{font-weight:700;font-size:.92rem;margin-bottom:4px}
+.empty-state .empty-text{font-size:.8rem;color:var(--ink-muted);max-width:280px;margin:0 auto}
+.ficha-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.ficha-saldo{font-family:var(--font-display);font-size:1.7rem;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.1}
+.ficha-saldo.zero{color:var(--brand)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:.88rem;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .3s ease;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand-row">
+    <div class="brand-id">
+      <div class="brand-mark" aria-hidden="true">C$</div>
+      <div>
+        <div class="eyebrow">TC Apps · Mini App</div>
+        <h1 class="brand-title">CadernetaCaixa</h1>
+        <p class="brand-sub">Fiado controlado, sem caderno</p>
+      </div>
+    </div>
+    <span class="brand-badge">Comércio</span>
+  </div>
+</header>
+
+<main class="app-container">
+  <section class="hero" aria-label="Resumo do fiado">
+    <div class="label">Total a receber no fiado</div>
+    <div class="value" id="hero-total">R$ 0,00</div>
+    <div class="sub" id="hero-sub">Nenhum cliente devendo</div>
+    <div class="hero-grid">
+      <div class="hero-mini"><div class="k">Clientes devendo</div><div class="v" id="hero-clientes">0</div></div>
+      <div class="hero-mini"><div class="k">Recebido no mês</div><div class="v" id="hero-recebido">R$ 0,00</div></div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Abas">
+    <button class="tab-btn active" id="tab-btn-devedores" onclick="mostrarAba('devedores')">Devedores</button>
+    <button class="tab-btn" id="tab-btn-lancar" onclick="mostrarAba('lancar')">Lançar</button>
+    <button class="tab-btn" id="tab-btn-clientes" onclick="mostrarAba('clientes')">Clientes</button>
+  </nav>
+
+  <!-- ABA DEVEDORES -->
+  <section id="aba-devedores">
+    <div class="card">
+      <h2 class="card-title">Quem está devendo</h2>
+      <p class="card-desc">Maior saldo primeiro. Toque num cliente para ver a ficha e cobrar.</p>
+      <div class="field"><input id="busca" type="search" placeholder="Buscar cliente pelo nome ou apelido" oninput="renderDevedores()"></div>
+      <div class="item-list" id="lista-devedores"></div>
+    </div>
+    <div class="card hidden" id="card-ficha">
+      <div class="ficha-head">
+        <div>
+          <h2 class="card-title" id="ficha-nome">—</h2>
+          <p class="item-meta" id="ficha-meta">—</p>
+        </div>
+        <div style="text-align:right">
+          <div class="item-meta">Saldo devedor</div>
+          <div class="ficha-saldo" id="ficha-saldo">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-wa" id="btn-cobrar" onclick="cobrarWhatsApp()">Cobrar no WhatsApp</button>
+        <button class="btn-secondary" onclick="lancarParaCliente()">Lançar p/ este cliente</button>
+      </div>
+      <h3 class="card-title" style="margin-top:18px;font-size:.98rem">Histórico</h3>
+      <div id="ficha-historico"></div>
+    </div>
+  </section>
+
+  <!-- ABA LANÇAR -->
+  <section id="aba-lancar" class="hidden">
+    <div class="card">
+      <h2 class="card-title">Novo lançamento</h2>
+      <p class="card-desc">Fiado novo ou pagamento recebido — dois toques e está no caixa.</p>
+      <div class="seg" role="group" aria-label="Tipo de lançamento">
+        <button id="seg-debito" class="active-debito" onclick="setTipo('debito')">+ Fiado</button>
+        <button id="seg-pagamento" onclick="setTipo('pagamento')">− Pagamento</button>
+      </div>
+      <div class="field"><label for="lanc-cliente">Cliente</label><select id="lanc-cliente"></select></div>
+      <div class="row-2">
+        <div class="field"><label for="lanc-valor">Valor (R$)</label><input id="lanc-valor" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="lanc-data">Data</label><input id="lanc-data" type="date"></div>
+      </div>
+      <div class="field"><label for="lanc-desc">Descrição (opcional)</label><input id="lanc-desc" placeholder="Ex.: arroz, feijão e óleo"></div>
+      <button class="btn-primary" id="btn-lancar" onclick="salvarLancamento()">Salvar lançamento</button>
+    </div>
+  </section>
+
+  <!-- ABA CLIENTES -->
+  <section id="aba-clientes" class="hidden">
+    <div class="card">
+      <h2 class="card-title" id="cliente-form-titulo">Novo cliente</h2>
+      <p class="card-desc">Nome, apelido do bairro e WhatsApp para cobrar sem constrangimento.</p>
+      <div class="field"><label for="cli-nome">Nome</label><input id="cli-nome" placeholder="Ex.: Maria Souza"></div>
+      <div class="row-2">
+        <div class="field"><label for="cli-apelido">Apelido (opcional)</label><input id="cli-apelido" placeholder="Ex.: Dona Maria"></div>
+        <div class="field"><label for="cli-tel">WhatsApp (DDD + número)</label><input id="cli-tel" inputmode="tel" placeholder="68 99999-9999"></div>
+      </div>
+      <button class="btn-primary" onclick="salvarCliente()">Salvar cliente</button>
+      <button class="btn-ghost hidden" id="btn-cancelar-edicao" onclick="cancelarEdicao()">Cancelar edição</button>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Todos os clientes</h2>
+      <div class="item-list" id="lista-clientes"></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Backup dos dados</h2>
+      <p class="card-desc">Os dados ficam só neste aparelho. Exporte o backup para não perder a caderneta se trocar de celular.</p>
+      <div class="actions">
+        <button class="btn-secondary" onclick="exportarBackup()">Exportar backup</button>
+        <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Importar backup</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" class="hidden" onchange="importarBackup(event)">
+      <button class="btn-ghost-danger" style="margin-top:12px" onclick="apagarTudo()">Apagar todos os dados</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var CHAVE="cadernetacaixa-v1";
+var estado={clientes:[],lancamentos:[]};
+var tipoAtual="debito", clienteSelecionado=null, editandoId=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parseValor(txt){
+  if(typeof txt==="number")return isFinite(txt)?txt:NaN;
+  var s=String(txt||"").trim().replace(/\s/g,"").replace(/^R\$/,"");
+  if(!s)return NaN;
+  if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");
+  var n=Number(s);return isFinite(n)?n:NaN;
+}
+function fmt(n){return "R$ "+Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function hojeISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtData(iso){if(!iso)return"";var p=iso.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso}
+function soDigitos(s){return String(s||"").replace(/\D/g,"")}
+
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function carregar(){
+  try{var raw=localStorage.getItem(CHAVE);if(raw){var d=JSON.parse(raw);if(d&&Array.isArray(d.clientes)&&Array.isArray(d.lancamentos))estado=d;}}catch(e){}
+}
+function saldoCliente(id){
+  var s=0;estado.lancamentos.forEach(function(l){if(l.clienteId===id)s+=l.tipo==="debito"?l.valor:-l.valor});
+  return Math.round(s*100)/100;
+}
+function totalReceber(){return estado.clientes.reduce(function(a,c){var s=saldoCliente(c.id);return a+(s>0?s:0)},0)}
+function recebidoMes(){
+  var mes=hojeISO().slice(0,7),t=0;
+  estado.lancamentos.forEach(function(l){if(l.tipo==="pagamento"&&String(l.data||"").slice(0,7)===mes)t+=l.valor});
+  return t;
+}
+function nomeExibicao(c){return c.apelido?c.nome+" ("+c.apelido+")":c.nome}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+
+function mostrarAba(aba){
+  ["devedores","lancar","clientes"].forEach(function(a){
+    document.getElementById("aba-"+a).classList.toggle("hidden",a!==aba);
+    document.getElementById("tab-btn-"+a).classList.toggle("active",a===aba);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function setTipo(t){
+  tipoAtual=t;
+  document.getElementById("seg-debito").className=t==="debito"?"active-debito":"";
+  document.getElementById("seg-pagamento").className=t==="pagamento"?"active-pagamento":"";
+  document.getElementById("btn-lancar").textContent=t==="debito"?"Salvar fiado":"Salvar pagamento";
+}
+
+function renderHero(){
+  var devendo=estado.clientes.filter(function(c){return saldoCliente(c.id)>0});
+  document.getElementById("hero-total").textContent=fmt(totalReceber());
+  document.getElementById("hero-clientes").textContent=devendo.length;
+  document.getElementById("hero-recebido").textContent=fmt(recebidoMes());
+  document.getElementById("hero-sub").textContent=devendo.length===0?"Nenhum cliente devendo":(devendo.length===1?"1 cliente com saldo aberto":devendo.length+" clientes com saldo aberto");
+}
+function renderDevedores(){
+  var q=(document.getElementById("busca").value||"").toLowerCase();
+  var lista=estado.clientes.map(function(c){return{c:c,saldo:saldoCliente(c.id)}})
+    .filter(function(x){return x.saldo>0})
+    .filter(function(x){return !q||(x.c.nome+" "+(x.c.apelido||"")).toLowerCase().indexOf(q)>=0})
+    .sort(function(a,b){return b.saldo-a.saldo});
+  var el=document.getElementById("lista-devedores");
+  if(lista.length===0){
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">✦</div><div class="empty-title">'+(estado.clientes.length===0?"Nenhum cliente cadastrado":"Ninguém devendo")+'</div><p class="empty-text">'+(estado.clientes.length===0?"Cadastre o primeiro cliente na aba Clientes e lance o fiado na aba Lançar.":"Caixa limpo: todos os saldos estão zerados.")+'</p></div>';
+    return;
+  }
+  el.innerHTML=lista.map(function(x){
+    return '<button class="list-item" onclick="abrirFicha(\''+x.c.id+'\')"><span><span class="item-name">'+esc(nomeExibicao(x.c))+'</span><br><span class="item-meta">'+(x.c.telefone?esc(x.c.telefone):"sem WhatsApp")+'</span></span><span class="item-saldo">'+fmt(x.saldo)+'</span></button>';
+  }).join("");
+}
+function abrirFicha(id){
+  clienteSelecionado=id;
+  var c=estado.clientes.find(function(x){return x.id===id});if(!c)return;
+  var saldo=saldoCliente(id);
+  document.getElementById("card-ficha").classList.remove("hidden");
+  document.getElementById("ficha-nome").textContent=nomeExibicao(c);
+  document.getElementById("ficha-meta").textContent=c.telefone?("WhatsApp "+c.telefone):"Sem WhatsApp cadastrado";
+  var fs=document.getElementById("ficha-saldo");fs.textContent=fmt(saldo);fs.className="ficha-saldo"+(saldo>0?"":" zero");
+  var movs=estado.lancamentos.filter(function(l){return l.clienteId===id}).slice().sort(function(a,b){return String(b.data).localeCompare(String(a.data))||String(b.id).localeCompare(String(a.id))});
+  document.getElementById("ficha-historico").innerHTML=movs.length===0
+    ?'<p class="item-meta">Sem lançamentos ainda.</p>'
+    :movs.map(function(l){
+      return '<div class="mov"><span><span class="pill '+(l.tipo==="debito"?"pill-debito":"pill-pagamento")+'">'+(l.tipo==="debito"?"Fiado":"Pagamento")+'</span> <span class="item-meta">'+fmtData(l.data)+(l.descricao?" · "+esc(l.descricao):"")+'</span></span><span class="'+(l.tipo==="debito"?"v-debito":"v-pagamento")+'">'+(l.tipo==="debito"?"+":"−")+" "+fmt(l.valor)+'</span></div>';
+    }).join("");
+  document.getElementById("card-ficha").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cobrarWhatsApp(){
+  var c=estado.clientes.find(function(x){return x.id===clienteSelecionado});if(!c)return;
+  var tel=soDigitos(c.telefone);
+  if(tel.length<10){toast("Cadastre o WhatsApp deste cliente na aba Clientes.");return}
+  if(tel.length<=11)tel="55"+tel;
+  var saldo=saldoCliente(c.id);
+  var msg="Olá, "+(c.apelido||c.nome.split(" ")[0])+"! Passando para lembrar do saldo aqui na mercearia: "+fmt(saldo)+". Quando puder, passa aqui para acertar. Obrigado!";
+  window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(msg),"_blank");
+}
+function lancarParaCliente(){
+  if(clienteSelecionado)document.getElementById("lanc-cliente").value=clienteSelecionado;
+  mostrarAba("lancar");
+}
+function renderSelectClientes(){
+  var sel=document.getElementById("lanc-cliente");
+  var atual=sel.value;
+  sel.innerHTML=estado.clientes.length===0?'<option value="">Cadastre um cliente primeiro</option>'
+    :estado.clientes.slice().sort(function(a,b){return a.nome.localeCompare(b.nome)}).map(function(c){return '<option value="'+c.id+'">'+esc(nomeExibicao(c))+" — "+fmt(saldoCliente(c.id))+'</option>'}).join("");
+  if(atual)sel.value=atual;
+}
+function renderClientes(){
+  var el=document.getElementById("lista-clientes");
+  if(estado.clientes.length===0){el.innerHTML='<div class="empty-state"><div class="empty-icon">✦</div><div class="empty-title">Nenhum cliente ainda</div><p class="empty-text">Cadastre acima quem compra no fiado.</p></div>';return}
+  el.innerHTML=estado.clientes.slice().sort(function(a,b){return a.nome.localeCompare(b.nome)}).map(function(c){
+    var s=saldoCliente(c.id);
+    return '<div class="list-item" style="cursor:default"><span><span class="item-name">'+esc(nomeExibicao(c))+'</span><br><span class="item-meta">'+(c.telefone?esc(c.telefone):"sem WhatsApp")+' · saldo <strong>'+fmt(s)+'</strong></span></span><span><button class="btn-ghost" onclick="editarCliente(\''+c.id+'\')">Editar</button><button class="btn-ghost-danger" onclick="excluirCliente(\''+c.id+'\')">Excluir</button></span></div>';
+  }).join("");
+}
+function renderTudo(){renderHero();renderDevedores();renderSelectClientes();renderClientes();if(clienteSelecionado&&estado.clientes.some(function(c){return c.id===clienteSelecionado}))abrirFicha(clienteSelecionado)}
+
+function salvarCliente(){
+  var nome=document.getElementById("cli-nome").value.trim();
+  if(!nome){toast("Informe o nome do cliente.");return}
+  var dados={nome:nome,apelido:document.getElementById("cli-apelido").value.trim(),telefone:document.getElementById("cli-tel").value.trim()};
+  if(editandoId){
+    var c=estado.clientes.find(function(x){return x.id===editandoId});
+    if(c)Object.assign(c,dados);
+    toast("Cliente atualizado.");
+  }else{
+    estado.clientes.push(Object.assign({id:uid()},dados));
+    toast("Cliente cadastrado.");
+  }
+  cancelarEdicao();salvar();renderTudo();
+}
+function editarCliente(id){
+  var c=estado.clientes.find(function(x){return x.id===id});if(!c)return;
+  editandoId=id;
+  document.getElementById("cli-nome").value=c.nome;
+  document.getElementById("cli-apelido").value=c.apelido||"";
+  document.getElementById("cli-tel").value=c.telefone||"";
+  document.getElementById("cliente-form-titulo").textContent="Editar cliente";
+  document.getElementById("btn-cancelar-edicao").classList.remove("hidden");
+  mostrarAba("clientes");
+}
+function cancelarEdicao(){
+  editandoId=null;
+  ["cli-nome","cli-apelido","cli-tel"].forEach(function(i){document.getElementById(i).value=""});
+  document.getElementById("cliente-form-titulo").textContent="Novo cliente";
+  document.getElementById("btn-cancelar-edicao").classList.add("hidden");
+}
+function excluirCliente(id){
+  var c=estado.clientes.find(function(x){return x.id===id});if(!c)return;
+  var s=saldoCliente(id);
+  var msg=s>0?("Este cliente deve "+fmt(s)+". Excluir mesmo assim apaga o cliente e todo o histórico."):"Excluir "+nomeExibicao(c)+" e todo o histórico?";
+  if(!confirm(msg))return;
+  estado.clientes=estado.clientes.filter(function(x){return x.id!==id});
+  estado.lancamentos=estado.lancamentos.filter(function(l){return l.clienteId!==id});
+  if(clienteSelecionado===id){clienteSelecionado=null;document.getElementById("card-ficha").classList.add("hidden")}
+  salvar();renderTudo();toast("Cliente excluído.");
+}
+function salvarLancamento(){
+  var clienteId=document.getElementById("lanc-cliente").value;
+  if(!clienteId){toast("Cadastre um cliente primeiro.");mostrarAba("clientes");return}
+  var valor=parseValor(document.getElementById("lanc-valor").value);
+  if(!isFinite(valor)||valor<=0){toast("Informe um valor maior que zero.");return}
+  valor=Math.round(valor*100)/100;
+  var data=document.getElementById("lanc-data").value||hojeISO();
+  estado.lancamentos.push({id:uid(),clienteId:clienteId,tipo:tipoAtual,valor:valor,data:data,descricao:document.getElementById("lanc-desc").value.trim()});
+  document.getElementById("lanc-valor").value="";document.getElementById("lanc-desc").value="";
+  salvar();renderTudo();
+  var c=estado.clientes.find(function(x){return x.id===clienteId});
+  toast((tipoAtual==="debito"?"Fiado lançado":"Pagamento registrado")+" · saldo de "+(c?nomeExibicao(c):"")+": "+fmt(saldoCliente(clienteId)));
+  mostrarAba("devedores");abrirFicha(clienteId);
+}
+function validarBackup(d){
+  if(!d||!Array.isArray(d.clientes)||!Array.isArray(d.lancamentos))return false;
+  return d.clientes.every(function(c){return c&&typeof c.id==="string"&&typeof c.nome==="string"})
+    && d.lancamentos.every(function(l){return l&&typeof l.clienteId==="string"&&(l.tipo==="debito"||l.tipo==="pagamento")&&isFinite(l.valor)&&l.valor>0});
+}
+function exportarBackup(){
+  var blob=new Blob([JSON.stringify(estado,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="cadernetacaixa-backup-"+hojeISO()+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Backup exportado.");
+}
+function importarBackup(ev){
+  var f=ev.target.files&&ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!validarBackup(d)){toast("Arquivo inválido — nada foi alterado.");return}
+      if(!confirm("Importar substitui os dados atuais deste aparelho. Continuar?"))return;
+      estado={clientes:d.clientes,lancamentos:d.lancamentos};
+      clienteSelecionado=null;document.getElementById("card-ficha").classList.add("hidden");
+      salvar();renderTudo();toast("Backup importado.");
+    }catch(e){toast("Arquivo inválido — nada foi alterado.")}
+  };
+  r.readAsText(f);ev.target.value="";
+}
+function apagarTudo(){
+  if(!confirm("Apagar TODOS os clientes e lançamentos deste aparelho?"))return;
+  if(!confirm("Tem certeza? Sem backup exportado, não dá para recuperar."))return;
+  estado={clientes:[],lancamentos:[]};clienteSelecionado=null;
+  document.getElementById("card-ficha").classList.add("hidden");
+  salvar();renderTudo();toast("Dados apagados.");
+}
+carregar();
+document.getElementById("lanc-data").value=hojeISO();
+setTipo("debito");
+renderTudo();
+</script>
+</body>
+</html>
